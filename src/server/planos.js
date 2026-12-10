@@ -21,7 +21,7 @@ const LIMITS = {
 };
 
 export async function access(u) {
-  const [r] = await q('select ($2::timestamptz > now()) as trial, s.plan, (s.paid_until is not null and s.paid_until + (case when s.status = 'authorized' then $3::interval else interval '0' end) > now()) as paid from (select 1) x left join subscriptions s on s.user_id=$1', [u.id, u.trial_ends_at, GRACE]);
+  const [r] = await q(`select ($2::timestamptz > now()) as trial, s.plan, (s.paid_until is not null and s.paid_until + (case when s.status = 'authorized' then $3::interval else interval '0' end) > now()) as paid from (select 1) x left join subscriptions s on s.user_id=$1`, [u.id, u.trial_ends_at, GRACE]);
   const has = (p) => r.paid && (r.plan === p || r.plan === 'completo');
   return { trial: r.trial, plan: r.paid ? r.plan : null, pessoal: r.trial || has('pessoal'), trabalho: r.trial || has('profissional') };
 }
