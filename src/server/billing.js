@@ -9,11 +9,15 @@ export async function subscribe(form) {
   const u = await requireUser();
   const plan = String(form.get('plan')), cycle = String(form.get('cycle'));
   if (!PLANS[plan] || !MONTHS[cycle]) redirect('/planos');
+  // O Mercado Pago exige o e-mail da conta de quem vai pagar (pode ser diferente do e-mail de login).
+  const payer = String(form.get('payer_email') || u.email).trim().toLowerCase().slice(0, 200);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payer)) redirect('/planos?m=email');
   const r = await fetch('https://api.mercadopago.com/preapproval', {
     method: 'POST',
     headers: { authorization: `Bearer ${process.env.MP_ACCESS_TOKEN}`, 'content-type': 'application/json', 'x-idempotency-key': randomUUID() },
     body: JSON.stringify({
       reason: `AutoGestor Pro ${PLANS[plan].nome} (${cycle})`,
+      payer_email: payer,
       external_reference: `${u.id}|${plan}|${cycle}`,
       auto_recurring: { frequency: MONTHS[cycle], frequency_type: 'months', transaction_amount: PLANS[plan].preco[cycle], currency_id: 'BRL' },
       back_url: `${process.env.APP_URL}/planos?m=retorno`,
@@ -22,7 +26,10 @@ export async function subscribe(form) {
     }),
   });
   const body = await r.json().catch(() => ({}));
-  if (!r.ok || !body.init_point) { console.error('Mercado Pago', r.status, body); redirect('/planos?m=erro'); }
+  if (!r.ok || !body.init_point) {
+    console.error('Mercado Pago', r.status, body);
+    redirect(`/planos?m=erro&d=${encodeURIComponent(`${r.status}: ${body.message || body.error || 'sem detalhe'}`.slice(0, 160))}`);
+  }
   redirect(body.init_point);
 }
 
