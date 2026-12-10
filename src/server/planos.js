@@ -13,11 +13,14 @@ const GRACE = '7 days';
 // Limites do plano grátis (número de itens já cadastrados).
 const LIMITS = {
   bills: { area: 'pessoal', max: 5, sql: 'select count(*) n from bills where user_id=$1' },
-  vehicles: { area: 'pessoal', max: 1, sql: 'select count(*) n from vehicles where user_id=$1' },
+  vehicles: { area: 'pessoal', max: 1, sql: "select count(*) n from vehicles where user_id=$1 and usage='pessoal'" },
+  workVehicles: { area: 'trabalho', max: 1, sql: "select count(*) n from vehicles where user_id=$1 and usage='trabalho'" },
+  checklists: { area: 'trabalho', max: 2, sql: 'select count(*) n from checklists where user_id=$1' },
+  products: { area: 'pessoal', max: 10, sql: 'select count(*) n from pantry_products where user_id=$1' },
   lists: { area: 'pessoal', max: 2, sql: 'select count(*) n from lists where user_id=$1' },
   goals: { area: 'pessoal', max: 1, sql: 'select count(*) n from goals where user_id=$1' },
   clients: { area: 'trabalho', max: 5, sql: 'select count(*) n from clients where user_id=$1' },
-  appointments: { area: 'trabalho', max: 10, sql: "select count(*) n from appointments where user_id=$1 and to_char(starts_at,'YYYY-MM')=to_char(now() at time zone 'America/Recife','YYYY-MM')" },
+  appointments: { area: 'trabalho', max: 10, sql: "select count(*) n from appointments where user_id=$1 and deleted_at is null and to_char(starts_at,'YYYY-MM')=to_char(now() at time zone 'America/Recife','YYYY-MM')" },
 };
 
 export async function access(u) {

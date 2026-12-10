@@ -9,6 +9,8 @@ export async function subscribe(form) {
   const u = await requireUser();
   const plan = String(form.get('plan')), cycle = String(form.get('cycle'));
   if (!PLANS[plan] || !MONTHS[cycle]) redirect('/planos');
+  // Credenciais só no servidor (variáveis de ambiente da Netlify).
+  if (!process.env.MP_ACCESS_TOKEN || !process.env.APP_URL) redirect(`/planos?m=erro&d=${encodeURIComponent('Pagamento ainda não configurado.')}`);
   // O Mercado Pago exige o e-mail da conta de quem vai pagar (pode ser diferente do e-mail de login).
   const payer = String(form.get('payer_email') || u.email).trim().toLowerCase().slice(0, 200);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payer)) redirect('/planos?m=email');
@@ -37,6 +39,7 @@ export async function cancelSubscription() {
   const u = await requireUser();
   const [s] = await q('select mp_id from subscriptions where user_id=$1', [u.id]);
   if (!s) redirect('/planos');
+  if (!process.env.MP_ACCESS_TOKEN) redirect('/planos?m=erro-cancelar');
   const r = await fetch(`https://api.mercadopago.com/preapproval/${encodeURIComponent(s.mp_id)}`, {
     method: 'PUT',
     headers: { authorization: `Bearer ${process.env.MP_ACCESS_TOKEN}`, 'content-type': 'application/json' },

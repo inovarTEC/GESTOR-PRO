@@ -1,16 +1,20 @@
-import { importBackup } from '@/server/importar';
+import { q } from '@/server/db';
+import { requireUser } from '@/server/user';
+import { undoRestore } from '@/server/importar';
+import Restaurar from './Restaurar';
 const msg = {
-  ok: 'Importação concluída. Confira seus dados antes de continuar.',
-  invalido: 'Este arquivo não é um backup válido.',
-  senha: 'Gere no app antigo um backup sem senha e envie novamente.',
-  cheio: 'A importação só funciona com a área Pessoal ainda vazia. Nada foi alterado.',
+  ok: '✅ Backup restaurado. Confira seus dados. Se algo estiver errado, use Desfazer.',
+  desfeito: '↩ Restauração desfeita. Seus dados anteriores voltaram.',
+  invalido: 'Este arquivo não é um backup válido ou está corrompido. Nada foi alterado.',
+  senha: 'Backup com senha: informe a senha para abrir o arquivo.',
 };
 export default async function Page({ searchParams }) {
-  const { m } = await searchParams;
-  return <><h1>Backup</h1>{msg[m] && <p role="status">{msg[m]}</p>}
-    <p><a href="/pessoal/backup/baixar" download>Baixar meus dados</a></p>
-    <h2>Importar do app antigo</h2>
-    <p>Use um backup sem senha, de até 3 MB. Dados de trabalho, despensa e agendamentos ainda não são importados, então guarde o arquivo.</p>
-    <form action={importBackup}><label>Arquivo de backup<input name="file" type="file" accept=".json,application/json" required /></label>
-      <button>Importar</button></form></>;
+  const { m } = await searchParams, u = await requireUser();
+  const [snap] = await q("select to_char(created_at at time zone 'America/Recife','DD/MM/YYYY HH24:MI') at from restore_snapshots where user_id=$1", [u.id]);
+  return <>
+    {msg[m] && <div className="al" role="status">{msg[m]}</div>}
+    <div className="card"><div className="ct">💾 Baixar backup</div><small>Arquivo com todos os seus dados: veículos, casa, contas, plano, objetivos e trabalho.</small>
+      <p><a className="act" href="/pessoal/backup/baixar" download><strong>⬇️ Baixar meus dados</strong></a></p></div>
+    <Restaurar />
+    {snap && <form action={undoRestore} className="card"><div className="ct">↩ Desfazer restauração</div><small>Volta os dados como estavam antes da restauração de {snap.at}.</small><button className="s">Desfazer</button></form>}</>;
 }
