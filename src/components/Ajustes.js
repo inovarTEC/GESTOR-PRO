@@ -3,7 +3,8 @@ import { cookies } from 'next/headers';
 import Sheet from './Sheet';
 import { requireUser } from '@/server/user';
 import { getSettings } from '@/server/queries';
-import { saveProfile, setMaps, wipeAll } from '@/server/ajustes';
+import { saveProfile, setMaps, setFullDay, setBackupEvery, wipeAll } from '@/server/ajustes';
+import { VERSION, dmy } from '@/lib/format';
 import { setTheme } from '@/server/tema';
 import { signOut } from '@/server/actions';
 const temas = { executivo: 'Executivo', noturno: 'Noturno', facil: 'Fácil de ler' };
@@ -22,13 +23,16 @@ export default async function Ajustes() {
       <button className="s">Salvar dados</button></form>
     <label>Visual</label><Seg action={setTheme} name="tema" options={temas} atual={tema} />
     <label>App de mapas (iPhone)</label><Seg action={setMaps} name="maps" options={mapas} atual={s.maps} />
+    <form action={setFullDay}><label>Dia cheio na agenda (atendimentos)</label><div className="row"><input name="full_day" type="number" min="1" max="20" defaultValue={s.full_day} required /><button className="s">Salvar</button></div></form>
+    <label>Lembrar do backup a cada</label><Seg action={setBackupEvery} name="every" options={{ 7: '7 dias', 15: '15 dias', 30: '30 dias' }} atual={String(s.backup_every)} />
     <label>Seus dados</label>
-    <p><a href="/pessoal/exportar">📤 Exportar todos os lançamentos (CSV)</a></p>
+    <p><a href="/pessoal/exportar">📤 Exportar lançamentos (CSV para Excel)</a></p>
     <p><Link href="/pessoal/relatorio">📄 Relatório de despesas (PDF)</Link></p>
-    <p><Link href="/pessoal/backup">💾 Backup dos dados</Link><br /><small>{dias === null ? 'Nenhum backup baixado ainda.' : `Último backup: ${new Date(s.last_backup).toLocaleDateString('pt-BR')} (${dias} dia(s) atrás)`}</small></p>
+    <p><Link href="/pessoal/backup">💾 Backup dos dados</Link><br /><small>{dias === null ? 'Nenhum backup baixado ainda.' : `Último backup: ${dmy(new Date(s.last_backup).toISOString())} (${dias} dia(s) atrás)`}</small></p>
     <p><Link href="/planos">⭐ Planos</Link></p>
     <details><summary style={{ color: '#DC2626' }}>🧹 Apagar todos os dados</summary>
-      <form action={wipeAll}><small>Apaga tudo o que você cadastrou. Digite APAGAR para confirmar.</small><input name="confirm" autoComplete="off" required /><button className="s" style={{ color: '#DC2626' }}>Apagar tudo</button></form></details>
+      <form action={wipeAll}><small>Apaga tudo o que você cadastrou. Faça um backup antes.</small>
+        <label><input type="checkbox" name="sure" required /> Entendo que não dá para desfazer</label><input name="confirm" autoComplete="off" placeholder="Digite APAGAR" required /><button className="s" style={{ color: '#DC2626' }}>Apagar tudo</button></form></details>
     <form action={signOut}><button className="s">Sair</button></form>
-    <p style={{ textAlign: 'center' }}><small>AutoGestor Pro</small></p></Sheet>;
+    <p style={{ textAlign: 'center' }}><small>AutoGestor Pro {VERSION}</small></p></Sheet>;
 }

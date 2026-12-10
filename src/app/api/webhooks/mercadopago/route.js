@@ -6,7 +6,8 @@ export const dynamic = 'force-dynamic';
 
 function valid(req, dataId) {
   const parts = Object.fromEntries((req.headers.get('x-signature') ?? '').split(',').map((p) => p.trim().split('=')));
-  if (!parts.ts || !parts.v1 || !process.env.MP_WEBHOOK_SECRET) return false;
+  if (!parts.ts || !/^[a-f0-9]{64}$/i.test(parts.v1 ?? '') || !process.env.MP_WEBHOOK_SECRET || !process.env.MP_ACCESS_TOKEN) return false;
+  if (dataId && !/^[\w-]{1,64}$/.test(dataId)) return false;
   const manifest = `${dataId ? `id:${dataId.toLowerCase()};` : ''}request-id:${req.headers.get('x-request-id') ?? ''};ts:${parts.ts};`;
   const mine = Buffer.from(createHmac('sha256', process.env.MP_WEBHOOK_SECRET).update(manifest).digest('hex'));
   const theirs = Buffer.from(parts.v1);

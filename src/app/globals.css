@@ -90,7 +90,7 @@ html.lock,html.lock body{overflow:hidden}
 .mh{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:calc(17px*var(--fs));position:sticky;top:-18px;z-index:5;background:var(--card);margin:-18px -18px 0;padding:18px 18px 8px;border-radius:20px 20px 0 0}
 .toast{position:fixed;bottom:calc(96px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:#0F172A;color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;z-index:300;display:none;max-width:90%;text-align:center}
 #rep{display:none}
-@media print{body::before,.app,.mo,.toast{display:none!important}body{background:#fff!important;display:block}#rep{display:block;color:#000;background:#fff;font-size:12px;padding:8px}
+@media print{body::before,.mo,.toast{display:none!important}body{background:#fff!important;display:block}#rep{display:block;color:#000;background:#fff;font-size:12px;padding:8px}
 #rep h1{font-size:20px}#rep h2{font-size:14px;margin:14px 0 6px;border-bottom:1px solid #999}#rep table{width:100%;border-collapse:collapse}#rep td,#rep th{border-bottom:1px solid #ccc;padding:4px;text-align:left}#rep td:last-child,#rep th:last-child{text-align:right}
 #rep table.m td:not(:first-child),#rep table.m th:not(:first-child){text-align:right}#rep th{background:#eee}#rep tr{break-inside:avoid}#rep h2{break-after:avoid}#rep h2.blk{font-size:16px;margin-top:22px;border-bottom:2px solid #333}#rep .sub{color:#444;font-size:11px}#rep tr.t td{font-weight:800}
 #rep{padding-bottom:44px}#rep .foot{position:fixed;left:0;right:0;bottom:0;border-top:1px solid #999;background:#fff;font-size:9px;color:#444;padding:4px 8px}
