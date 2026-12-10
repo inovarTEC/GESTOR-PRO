@@ -2,6 +2,7 @@
 import { randomUUID } from 'node:crypto';
 import { redirect } from 'next/navigation';
 import { requireUser } from './user';
+import { q } from './db';
 import { PLANS, MONTHS } from './planos';
 
 export async function subscribe(form) {
@@ -23,4 +24,18 @@ export async function subscribe(form) {
   const body = await r.json().catch(() => ({}));
   if (!r.ok || !body.init_point) { console.error('Mercado Pago', r.status, body); redirect('/planos?m=erro'); }
   redirect(body.init_point);
+}
+
+export async function cancelSubscription() {
+  const u = await requireUser();
+  const [s] = await q('select mp_id from subscriptions where user_id=$1', [u.id]);
+  if (!s) redirect('/planos');
+  const r = await fetch(`https://api.mercadopago.com/preapproval/${encodeURIComponent(s.mp_id)}`, {
+    method: 'PUT',
+    headers: { authorization: `Bearer ${process.env.MP_ACCESS_TOKEN}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ status: 'cancelled' }),
+  });
+  if (!r.ok) { console.error('Mercado Pago cancelar', r.status); redirect('/planos?m=erro-cancelar'); }
+  await q("update subscriptions set status='cancelled', updated_at=now() where user_id=$1", [u.id]);
+  redirect('/planos?m=cancelado');
 }

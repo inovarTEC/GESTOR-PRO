@@ -1,4 +1,4 @@
-async function send(to, subject, html) {
+export async function send(to, subject, html) {
   const r = await fetch('https://api.brevo.com/v3/smtp/email', {
     method: 'POST',
     headers: { 'api-key': process.env.BREVO_API_KEY, 'content-type': 'application/json' },

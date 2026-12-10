@@ -1,9 +1,12 @@
+import { redirect } from 'next/navigation';
 import { q } from '@/server/db';
+import { access } from '@/server/planos';
 import { requireUser, month } from '@/server/user';
 import PrintButton from '@/components/PrintButton';
 import { brl } from '@/lib/format';
 export default async function Page() {
   const u = await requireUser();
+  if (!(await access(u)).pessoal) redirect('/planos?limite=relatorios');
   const rows = await q("select to_char(e.spent_on,'DD/MM') d, e.description, e.amount, coalesce(v.name,e.category,'Casa') o from expenses e left join vehicles v on v.id=e.vehicle_id where e.user_id=$1 and to_char(e.spent_on,'YYYY-MM')=$2 order by e.spent_on", [u.id, month()]);
   const bills = await q('select name,due_day,amount from bills where user_id=$1 order by due_day', [u.id]);
   const sum = (a) => a.reduce((s, r) => s + Number(r.amount), 0);
